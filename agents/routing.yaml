@@ -1,0 +1,110 @@
+# Cross-platform agent role routing
+# Ubah `platform` dan `model` per role sesuai kebutuhan (mis. codex, claude, gemini, orca, 9router).
+
+roles:
+  explorer:
+    platform: codex
+    provider: openai
+    model: gpt-6-luna
+    reasoning_effort: low
+    output_target: 200
+    sandbox: read-only
+    prompt_file: ./explorer.md
+
+  planner:
+    platform: codex
+    provider: openai
+    model: gpt-6.2-sol
+    reasoning_effort: low
+    output_target: 400
+    sandbox: read-only
+    prompt_file: ./planner.md
+
+  simple-planner:
+    platform: codex
+    provider: openai
+    model: gpt-6.1-terra
+    reasoning_effort: low
+    output_target: 150
+    sandbox: read-only
+    prompt_file: ./simple-planner.md
+
+  worker:
+    platform: omp
+    provider: 9router
+    model: 9router/builder-agent
+    reasoning_effort: medium
+    output_target: 200
+    sandbox: workspace-write
+    prompt_file: ./worker.md
+
+  worker-small:
+    platform: codex
+    provider: openai
+    model: gpt-6-luna
+    reasoning_effort: medium
+    output_target: 100
+    sandbox: workspace-write
+    prompt_file: ./worker-small.md
+
+  designer:
+    platform: codex
+    provider: openai
+    model: gpt-6.2-sol
+    reasoning_effort: low
+    output_target: 300
+    sandbox: read-only
+    prompt_file: ./designer.md
+
+  reviewer:
+    platform: codex
+    provider: openai
+    model: gpt-6.1-terra
+    reasoning_effort: medium
+    output_target: 250
+    sandbox: read-only
+    prompt_file: ./reviewer.md
+
+  tester:
+    platform: codex
+    provider: openai
+    model: gpt-6-luna
+    reasoning_effort: medium
+    output_target: 200
+    sandbox: workspace-write
+    prompt_file: ./tester.md
+
+  debugger:
+    platform: codex
+    provider: openai
+    model: gpt-6.1-terra
+    reasoning_effort: medium
+    output_target: 300
+    sandbox: read-only
+    prompt_file: ./debugger.md
+
+  documentation:
+    platform: codex
+    provider: openai
+    model: gpt-6-luna
+    reasoning_effort: low
+    output_target: 100
+    sandbox: workspace-write
+    prompt_file: ./documentation.md
+
+  default:
+    platform: codex
+    provider: openai
+    model: gpt-6.1-terra
+    reasoning_effort: medium
+    output_target: 200
+    sandbox: workspace-write
+    prompt_file: ./default.md
+
+# Optional runner overrides. Specify an exact model for Claude.
+profiles:
+  antigravity: {platform: antigravity, provider: google, model: gemini-helium-low}
+  opencode: {platform: opencode, provider: 9router, model: 9router/builder-agent}
+  claude: {platform: claude, provider: anthropic, model: null}
+  codex: {platform: codex, provider: openai, model: null}
+  omp: {platform: omp, provider: 9router, model: 9router/builder-agent}
