@@ -1,0 +1,29 @@
+require 'fileutils'
+require 'yaml'
+require 'tmpdir'
+root = File.expand_path('~/.agents')
+repo = File.join(root, 'cross-orchestrator-repo')
+skill = File.join(root, 'skills/cross-orchestrator')
+abort 'Missing repository' unless File.directory?(File.join(repo, '.git'))
+File.open(File.join(repo, '.sync-lock'), 'w') do |lock|
+  exit unless lock.flock(File::LOCK_EX | File::LOCK_NB)
+  Dir.chdir(repo) do
+    abort 'Fetch failed' unless system('git', 'fetch', '--tags', 'origin', 'main')
+    abort 'Remote changed, manual reconciliation required' unless `git rev-parse HEAD`.strip == `git rev-parse origin/main`.strip
+    abort 'Worktree has local changes' unless `git status --porcelain --untracked-files=no`.strip.empty?
+    system('ruby', File.join(skill, 'package.rb')) or abort 'Package failed'
+    Dir.mktmpdir do |dir|
+      system('unzip', '-q', File.join(skill, 'cross-orchestrator.zip'), '-d', dir) or abort 'Extract failed'
+      snapshot = File.join(dir, 'cross-orchestrator')
+      %w[agents skills].each { |entry| FileUtils.rm_rf(entry); FileUtils.cp_r(File.join(snapshot, entry), entry) }
+      %w[INSTALL.md install.rb].each { |entry| FileUtils.cp(File.join(snapshot, entry), entry) }
+    end
+    system('git', 'add', '-A', '--', 'agents', 'skills', 'INSTALL.md', 'install.rb') or abort 'Stage failed'
+    exit if system('git', 'diff', '--cached', '--quiet')
+    tags = `git tag --list 'v0.1.*'`.lines.map { |tag| tag.strip[/\Av0\.1\.(\d+)\z/, 1] }.compact.map(&:to_i)
+    version = "v0.1.#{(tags.max || 0) + 1}"
+    system('git', '-c', 'user.name=ifanferdi', '-c', 'user.email=ifanferdi@users.noreply.github.com', 'commit', '-m', "Update cross-orchestrator #{version}") or abort 'Commit failed'
+    system('git', 'tag', version) or abort 'Tag failed'
+    system('git', 'push', '--atomic', 'origin', 'HEAD:main', "refs/tags/#{version}") or abort 'Push failed; local commit retained for manual recovery'
+  end
+end

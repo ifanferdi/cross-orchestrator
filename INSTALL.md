@@ -88,14 +88,6 @@ Antigravity memerlukan `agy`, OpenCode memerlukan `opencode` dengan provider yan
 - Jika model tidak tersedia, cek login dan daftar model pada runner tujuan. Sesuaikan profil atau role di routing.yaml. Setelah kustomisasi, `--check` akan melaporkan perbedaan terhadap ZIP. Gunakan dry-run untuk memeriksa rute aktif.
 - Jika muncul opsi CLI yang tidak dikenali, cocokkan versi runner dengan opsi di `dispatch.rb`. Untuk tugas teks yang memerlukan skill, coba `--skills`. Pemeriksaan di atas tidak menguji izin workspace atau semua provider.
 
-## 7. Pembaruan ZIP otomatis di macOS
+## 7. Sinkronisasi GitHub di macOS
 
-Setelah instalasi di perangkat baru, aktifkan sekali dari Terminal.
-
-```sh
-ruby ~/.agents/skills/cross-orchestrator/package.rb --enable
-```
-
-LaunchAgent pengguna memeriksa perubahan setiap 30 detik selama login. ZIP disimpan di sebelah SKILL.md. Paket mencakup file .md, .rb, .yaml dan .yml di folder skill, routing.yaml dan prompt yang terdaftar. Simpan kredensial di luar file tersebut. Folder tersembunyi dan symlink dikecualikan. Jika sumber wajib hilang atau validasi gagal, ZIP terakhir dipertahankan.
-
-Untuk memperbarui sekarang jalankan `ruby ~/.agents/skills/cross-orchestrator/package.rb`. Untuk menonaktifkan pemantau gunakan perintah yang sama dengan `--disable`. Periksa kegagalan di `~/Library/Logs/cross-orchestrator-zip.log`. Pembaruan manual memerlukan Ruby, zip dan unzip. Saat memasang ulang paket, gunakan install.rb di akar hasil ekstraksi.
+Pemantau macOS dapat memperbarui repository private ketika file skill atau role berubah. Setiap perubahan yang berhasil diunggah menghasilkan tag patch baru. Periksa log di `~/Library/Logs/cross-orchestrator-sync.log` jika sinkronisasi gagal. Konfigurasi login GitHub dan repository sinkronisasi harus disiapkan pada setiap perangkat.
