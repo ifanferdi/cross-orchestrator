@@ -125,12 +125,48 @@ For standard work, the simple-planner and worker handle the assignment. An indep
 The tester reports each assigned scenario as `pass`, `fail`, `blocked` or `not applicable`. The report includes the command or steps, expected and actual results, and an evidence link or a reason when a check could not run.
 
 - **API:** Save the observed request and response, including method, URL, headers, bodies, status and assertion. Redact secrets and sensitive data before saving or sharing.
-- **Browser:** Record the URL, steps, expected result and actual result. Save screenshots when the user requests or approves them.
+- **Browser:** Record the URL, steps, expected result and actual result. The orchestrator asks whether you want screenshots. If you choose screenshots, it asks where to save them.
 - **Tests:** Save relevant logs and link them from the scenario summary.
 
 Evidence goes in `.agents/evidence/<unique-task-id>/` or an assigned artifact directory. The `summary.md` file links to sanitized API traces in `api/`, browser notes and approved screenshots in `browser/`, and test logs in `tests/`. Private artifacts stay out of commits. The orchestrator checks that linked files exist, contain evidence and support the reported outcome.
 
 If the tester cannot access the browser but the parent can, the parent runs the assigned scenarios. If neither can access it, the browser check is reported as blocked.
+
+Choose the screenshot location after opting in:
+
+1. **Temporary folder** (recommended for disposable images). A unique task directory is created under the operating system's temporary directory. The OS may clear it, and the report includes its actual path.
+2. **Project folder** at `.agents/evidence/<unique-task-id>/browser/` for images you want to keep with the task evidence.
+
+If you already requested screenshots, the orchestrator asks only for the location. It continues independent checks while waiting for your answer.
+
+For example, with screenshots stored in the project:
+
+```text
+.agents/evidence/login-check/
+├── summary.md
+├── api/
+│   └── login-response.txt
+├── browser/
+│   ├── login-flow.md
+│   └── login-success.png
+└── tests/
+    └── unit-tests.log
+```
+
+An example entry in `summary.md`:
+
+```markdown
+### Login with valid credentials
+
+- Status: pass
+- Steps: Open /login, enter valid credentials and submit.
+- Expected: The dashboard appears.
+- Actual: The dashboard appeared.
+- Evidence: [Browser notes](browser/login-flow.md), [Screenshot](browser/login-success.png)
+```
+
+When screenshots are stored in the temporary folder, the summary links to their actual absolute paths. The orchestrator verifies that evidence files exist and are nonempty before reporting the result.
+
 
 ## Examples for each role
 
