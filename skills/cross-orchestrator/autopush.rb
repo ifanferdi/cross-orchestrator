@@ -1,12 +1,19 @@
 require 'fileutils'
 require 'yaml'
 require 'tmpdir'
+require 'digest'
 root = File.expand_path('~/.agents')
 repo = File.join(root, 'cross-orchestrator-repo')
 skill = File.join(root, 'skills/cross-orchestrator')
 abort 'Missing repository' unless File.directory?(File.join(repo, '.git'))
 File.open(File.join(repo, '.sync-lock'), 'w') do |lock|
   exit unless lock.flock(File::LOCK_EX | File::LOCK_NB)
+  files = Dir.glob(File.join(skill, '**/*.{md,rb,yaml,yml}')) + Dir.glob(File.join(root, 'agents/*.{md,yaml}'))
+  digest = Digest::SHA256.new
+  files.sort.each { |file| digest << file << Digest::SHA256.file(file).hexdigest if File.file?(file) && !File.symlink?(file) }
+  fingerprint = digest.hexdigest
+  marker = File.join(repo, '.sync-fingerprint')
+  exit if File.file?(marker) && File.read(marker) == fingerprint
   Dir.chdir(repo) do
     abort 'Fetch failed' unless system('git', 'fetch', '--tags', 'origin', 'main')
     abort 'Remote changed, manual reconciliation required' unless `git rev-parse HEAD`.strip == `git rev-parse origin/main`.strip
@@ -19,11 +26,15 @@ File.open(File.join(repo, '.sync-lock'), 'w') do |lock|
       %w[INSTALL.md install.rb].each { |entry| FileUtils.cp(File.join(snapshot, entry), entry) }
     end
     system('git', 'add', '-A', '--', 'agents', 'skills', 'INSTALL.md', 'install.rb') or abort 'Stage failed'
-    exit if system('git', 'diff', '--cached', '--quiet')
+    if system('git', 'diff', '--cached', '--quiet')
+      File.write(marker, fingerprint)
+      exit
+    end
     tags = `git tag --list 'v0.1.*'`.lines.map { |tag| tag.strip[/\Av0\.1\.(\d+)\z/, 1] }.compact.map(&:to_i)
     version = "v0.1.#{(tags.max || 0) + 1}"
     system('git', '-c', 'user.name=ifanferdi', '-c', 'user.email=ifanferdi@users.noreply.github.com', 'commit', '-m', "Update cross-orchestrator #{version}") or abort 'Commit failed'
     system('git', 'tag', version) or abort 'Tag failed'
     system('git', 'push', '--atomic', 'origin', 'HEAD:main', "refs/tags/#{version}") or abort 'Push failed; local commit retained for manual recovery'
+    File.write(marker, fingerprint)
   end
 end
