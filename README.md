@@ -114,6 +114,24 @@ Additional roles cover design, debugging and documentation. The dispatcher can u
 
 [Dispatch](skills/cross-orchestrator/DISPATCH.md) documents model resolution and workspace permissions. [Evidence](skills/cross-orchestrator/EVIDENCE.md) covers API and browser verification. [Orca lifecycle](skills/cross-orchestrator/ORCA.md) describes session cleanup.
 
+### Planning and verification
+
+For complex work, the explorer traces relevant code and the planner defines implementation steps, file ownership, dependencies, risks and acceptance scenarios. Workers implement the assigned changes. The tester independently checks the integrated result, and the reviewer inspects the diff and verification gaps. The orchestrator resolves actionable findings and reruns affected checks.
+
+For standard work, the simple-planner and worker handle the assignment. An independent tester is added for significant behavior changes. Light work uses a worker-small, with the parent performing verification. Direct tasks are handled and checked by the parent.
+
+### Evidence
+
+The tester reports each assigned scenario as `pass`, `fail`, `blocked` or `not applicable`. The report includes the command or steps, expected and actual results, and an evidence link or a reason when a check could not run.
+
+- **API:** Save the observed request and response, including method, URL, headers, bodies, status and assertion. Redact secrets and sensitive data before saving or sharing.
+- **Browser:** Record the URL, steps, expected result and actual result. Save screenshots when the user requests or approves them.
+- **Tests:** Save relevant logs and link them from the scenario summary.
+
+Evidence goes in `.agents/evidence/<unique-task-id>/` or an assigned artifact directory. The `summary.md` file links to sanitized API traces in `api/`, browser notes and approved screenshots in `browser/`, and test logs in `tests/`. Private artifacts stay out of commits. The orchestrator checks that linked files exist, contain evidence and support the reported outcome.
+
+If the tester cannot access the browser but the parent can, the parent runs the assigned scenarios. If neither can access it, the browser check is reported as blocked.
+
 ## Examples for each role
 
 Use these prompts in a chat where `$cross-orchestrator` is available. The examples request a role for a specific assignment. The orchestrator may coordinate additional roles when the task calls for them.
