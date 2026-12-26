@@ -1,10 +1,25 @@
 # Cross-orchestrator
 
-Cross-orchestrator delegates tasks to configured agent roles across Codex, OMP, OpenCode, and Antigravity. Each role has a default runner and model in `agents/routing.yaml`. A prompt can override a role for one task.
+Coordinate agent roles across Codex, OMP, OpenCode and Antigravity. Define each role's default model in one routing file and override individual roles for a task.
 
-## Install
+## How it works
 
-Clone this repository and run the installer from its root.
+```mermaid
+flowchart LR
+    Parent["Parent: Codex or OMP"] --> Routing["Role prompt + routing.yaml"]
+    Routing --> Native["Native subagent"]
+    Routing --> External["External runner via Orca or CLI"]
+    Native --> Result["Result and evidence"]
+    External --> Result
+```
+
+The parent chooses a workflow based on task complexity. It uses a compatible native subagent when available. In Orca, a worker can run another provider in the current workspace. Finished Orca orchestration workers close automatically when their tasks settle. Terminal and structured-chat cleanup can differ by Orca version.
+
+The [blueprint diagram](docs/architecture.html) shows the same routing flow as a standalone HTML document.
+
+## Quick start
+
+Requires Ruby and Git. Install and authenticate the CLI for each runner you intend to use. The default worker requires OMP configured with `9router/builder-agent`. Provider accounts and credentials stay on your device.
 
 ```sh
 git clone https://github.com/ifanferdi/cross-orchestrator.git
@@ -13,33 +28,53 @@ ruby install.rb
 ruby install.rb --check
 ```
 
-Ruby, Git, and the CLI for each selected runner must be installed separately. Authenticate each provider and configure 9router before using its model. The installer stops when local files differ. Review them before running `ruby install.rb --update`, which saves a backup.
+The installer stops when local files differ. Inspect the differences before using `ruby install.rb --update`, which backs up overwritten files. See [INSTALL.md](INSTALL.md) for setup, workspace access and troubleshooting.
 
-See [INSTALL.md](INSTALL.md) for provider setup, workspace access, and troubleshooting.
-
-## Use
-
-In Codex, invoke `$cross-orchestrator` with a task. In OMP, load the skill at startup.
+In Codex, invoke `$cross-orchestrator` with your task. To load it in OMP:
 
 ```sh
 omp --skill ~/.agents/skills/cross-orchestrator/SKILL.md
 ```
 
-For example, request an Antigravity planner and an OMP worker. Other roles keep their configured defaults.
-
 ```text
 Gunakan cross-orchestrator.
 Planner: Antigravity
 Worker: 9router/builder-agent via OMP
+Reviewer: OpenCode
+Tester: Codex GPT-6-Luna
+
 Implementasikan fitur login.
 ```
 
-The dispatcher supports workspace access for Codex, OMP, OpenCode, and Antigravity. Each runner applies its own permissions. The dispatcher also records token usage when supplied an artifact directory.
+Overrides apply to the named roles for that task. Other roles use `~/.agents/agents/routing.yaml`. A runner-only override selects that runner's configured profile model when it differs from the role's runner.
 
-## Roles
+## Workflow and roles
 
-The package includes explorer, planner, simple-planner, worker, worker-small, designer, reviewer, tester, debugger, documentation, and default roles. Edit `~/.agents/agents/routing.yaml` to change defaults.
+| Path | Typical use | Delegation |
+| --- | --- | --- |
+| Direct | Questions and trivial edits | Parent performs and checks the task |
+| Light | A small local change | Worker-small, with parent verification |
+| Standard | Bounded feature or fix | Simple-planner and worker; tester for significant behavior |
+| Complex | Architecture, security, migrations or cross-module work | Explorer, planner, workers, tester and reviewer |
+
+Additional roles cover design, debugging and documentation. The dispatcher can use Codex, OMP, OpenCode or Antigravity with an assigned workspace. Permissions and filesystem isolation depend on the runner. The Claude adapter supports text tasks and requires a separately installed CLI and explicit model.
+
+[Dispatch](skills/cross-orchestrator/DISPATCH.md) documents model resolution and workspace permissions. [Evidence](skills/cross-orchestrator/EVIDENCE.md) covers API and browser verification. [Orca lifecycle](skills/cross-orchestrator/ORCA.md) describes session cleanup.
+
+## Token usage
+
+Text-only CLI tasks use reduced context when supported. Pass `--usage-dir` to record usage for a task, then run `usage.rb` on that directory. Provider reports differ in cache and token accounting; a missing metric is reported as unknown.
+
+A local smoke benchmark used the same prompt, `Transport check. Reply OK only.`, with one sample per runner before and after text-only context trimming.
+
+| Runner | Input before | Input after | Change |
+| --- | ---: | ---: | ---: |
+| Codex | 13,945 | 7,990 | −42.7% |
+| OpenCode | 16,010 | 6,833 | −57.3% |
+| Antigravity | 16,553 | 15,734 | −4.9% |
+
+The samples used the same role and requested model per runner. These figures describe total input reported by the runners and exclude pricing. Cache conditions, provider changes and real coding tasks can produce different results. OMP was tested separately at 7,872 before and 5,894 after disabling unnecessary skill discovery, also with one sample.
 
 ## Releases
 
-Git tags identify snapshots of the skill and role configuration. Credentials and provider login state are stored separately on each device.
+Version tags identify snapshots of the skill and roles. The macOS sync script in the package is configured for the original owner's repository; inspect and adapt it before enabling synchronization on another device.

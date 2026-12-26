@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Cross-orchestrator routing</title>
+<style>body{margin:0;background:#f4f7fb;color:#1a2744;font:16px system-ui,sans-serif}main{max-width:1050px;margin:40px auto;padding:0 24px}h1{font:38px Georgia,serif;margin:0 0 12px}p{color:#3d4f72}svg{width:100%;height:auto}.node{fill:#fff;stroke:#3d4f72;stroke-width:1.5}.focus{fill:#e8eef5;stroke:#1b4f9c;stroke-width:2}.line{fill:none;stroke:#3d4f72;stroke-width:2;marker-end:url(#arrow)}text{font:600 16px system-ui;fill:#1a2744}.sub{font:13px system-ui;fill:#3d4f72}</style></head>
+<body><main><h1>Cross-orchestrator routing</h1><p>How a parent delegates a role and receives its result.</p>
+<svg viewBox="0 0 1000 300" role="img" aria-labelledby="architecture-title architecture-desc"><title id="architecture-title">Cross-orchestrator routing</title><desc id="architecture-desc">A parent resolves routing and dispatches a role to a native agent or another runner, then receives the result.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3d4f72"/></marker></defs>
+<path class="line" d="M190 150 H250"/><path class="line" d="M450 130 H505 V74 H560"/><path class="line" d="M450 170 H505 V226 H560"/><path class="line" d="M760 74 H820 V150 H850"/><path class="line" d="M760 226 H820 V170 H850"/>
+<rect class="node" x="20" y="114" width="170" height="72" rx="6"/><text x="40" y="143">Parent</text><text class="sub" x="40" y="164">Codex or OMP</text>
+<rect class="focus" x="250" y="110" width="200" height="80" rx="6"/><text x="270" y="141">Resolve role</text><text class="sub" x="270" y="163">routing.yaml + prompt</text>
+<rect class="node" x="560" y="38" width="200" height="72" rx="6"/><text x="580" y="68">Native subagent</text><text class="sub" x="580" y="89">compatible route</text>
+<rect class="node" x="560" y="190" width="200" height="72" rx="6"/><text x="580" y="220">External runner</text><text class="sub" x="580" y="241">Orca or CLI</text>
+<rect class="node" x="850" y="120" width="130" height="68" rx="6"/><text x="870" y="149">Result</text><text class="sub" x="870" y="169">and evidence</text></svg></main></body></html>
