@@ -48,6 +48,59 @@ Implementasikan fitur login.
 
 Overrides apply to the named roles for that task. Other roles use `~/.agents/agents/routing.yaml`. A runner-only override selects that runner's configured profile model when it differs from the role's runner.
 
+## Usage examples
+
+### Use the default routing
+
+Run a task with the configured models. The parent selects the workflow based on the scope.
+
+```text
+Gunakan $cross-orchestrator untuk memperbaiki validasi email
+di halaman pendaftaran. Jalankan pengujian yang relevan.
+```
+
+### Override one role
+
+Only the reviewer uses the OpenCode profile. Planner, worker and tester retain their defaults.
+
+```text
+Gunakan $cross-orchestrator.
+Reviewer: OpenCode
+
+Tinjau perubahan pada branch ini dan laporkan bug yang ditemukan.
+```
+
+### Request an independent test
+
+Give the tester the scenario and expected result. The parent reports the result and any missing evidence.
+
+```text
+Gunakan $cross-orchestrator untuk menguji alur login.
+Periksa login berhasil dan password salah, lalu catat hasilnya.
+```
+
+### Inspect a route before calling a model
+
+Dry runs resolve configuration locally and consume no model tokens.
+
+```sh
+dispatch="$HOME/.agents/skills/cross-orchestrator/dispatch.rb"
+ruby "$dispatch" worker --dry-run
+ruby "$dispatch" planner antigravity --dry-run
+ruby "$dispatch" tester codex gpt-6-luna --dry-run
+```
+
+### Run a short CLI assignment
+
+```sh
+skill="$HOME/.agents/skills/cross-orchestrator"
+report=$(mktemp -d)
+printf '%s' 'Reply OK only.' | ruby "$skill/dispatch.rb" worker --usage-dir "$report"
+ruby "$skill/usage.rb" "$report"
+```
+
+This sends a model request through the configured worker and records available usage metrics. For an authorized workspace assignment, pass `--workspace "$PWD"` and describe the files and checks in the assignment.
+
 ## Workflow and roles
 
 | Path | Typical use | Delegation |
