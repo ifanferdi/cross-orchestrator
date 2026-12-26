@@ -114,6 +114,26 @@ Additional roles cover design, debugging and documentation. The dispatcher can u
 
 [Dispatch](skills/cross-orchestrator/DISPATCH.md) documents model resolution and workspace permissions. [Evidence](skills/cross-orchestrator/EVIDENCE.md) covers API and browser verification. [Orca lifecycle](skills/cross-orchestrator/ORCA.md) describes session cleanup.
 
+## Examples for each role
+
+Use these prompts in a chat where `$cross-orchestrator` is available. The examples request a role for a specific assignment. The orchestrator may coordinate additional roles when the task calls for them.
+
+| Role | Example prompt |
+| --- | --- |
+| `explorer` | `Gunakan $cross-orchestrator. Minta explorer menelusuri alur login dari form sampai API dan laporkan file terkait.` |
+| `simple-planner` | `Gunakan $cross-orchestrator. Minta simple-planner merencanakan perubahan pesan error pada form login.` |
+| `planner` | `Gunakan $cross-orchestrator. Minta planner menyusun rencana migrasi autentikasi lintas aplikasi, termasuk dependensi dan pengujian.` |
+| `designer` | `Gunakan $cross-orchestrator. Minta designer membuat spesifikasi alur reset password yang responsif dan aksesibel.` |
+| `worker-small` | `Gunakan $cross-orchestrator. Minta worker-small memperbaiki label tombol login dan jalankan pemeriksaan terkait.` |
+| `worker` | `Gunakan $cross-orchestrator. Minta worker mengimplementasikan endpoint reset password sesuai acceptance criteria yang saya berikan.` |
+| `tester` | `Gunakan $cross-orchestrator. Minta tester memverifikasi login berhasil dan password salah, lalu laporkan bukti tiap skenario.` |
+| `reviewer` | `Gunakan $cross-orchestrator. Minta reviewer memeriksa diff autentikasi untuk bug dan regresi.` |
+| `debugger` | `Gunakan $cross-orchestrator. Minta debugger mereproduksi error login 500 dan laporkan penyebab yang terbukti.` |
+| `documentation` | `Gunakan $cross-orchestrator. Minta documentation memperbarui panduan setup setelah perubahan konfigurasi login.` |
+| `default` | `Gunakan $cross-orchestrator. Jika worker tidak tersedia, izinkan default mengerjakan perubahan validasi email yang ditugaskan.` |
+
+Each role uses its default route from `routing.yaml`. To select another provider for an assignment, add a role-specific line such as `Reviewer: OpenCode`. The `default` role is reserved for an authorized implementation fallback.
+
 ## Token usage
 
 Text-only CLI tasks use reduced context when supported. Pass `--usage-dir` to record usage for a task, then run `usage.rb` on that directory. Provider reports differ in cache and token accounting; a missing metric is reported as unknown.
