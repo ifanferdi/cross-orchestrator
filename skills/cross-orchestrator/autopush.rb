@@ -2,6 +2,7 @@ require 'fileutils'
 require 'yaml'
 require 'tmpdir'
 require 'digest'
+require 'open3'
 root = File.expand_path('~/.agents')
 repo = File.join(root, 'cross-orchestrator-repo')
 skill = File.join(root, 'skills/cross-orchestrator')
@@ -17,7 +18,9 @@ File.open(File.join(repo, '.sync-lock'), 'w') do |lock|
   Dir.chdir(repo) do
     abort 'Fetch failed' unless system('git', 'fetch', '--tags', 'origin', 'main')
     abort 'Remote changed, manual reconciliation required' unless `git rev-parse HEAD`.strip == `git rev-parse origin/main`.strip
-    abort 'Worktree has unrelated local changes' unless `git status --porcelain --untracked-files=no -- . :(exclude)agents/routing.yaml`.strip.empty?
+    status_output, status = Open3.capture2('git', 'status', '--porcelain', '--untracked-files=no', '--', '.', ':(exclude)agents/routing.yaml')
+    abort 'Cannot inspect worktree' unless status.success?
+    abort 'Worktree has unrelated local changes' unless status_output.strip.empty?
     system('ruby', File.join(skill, 'package.rb')) or abort 'Package failed'
     Dir.mktmpdir do |dir|
       system('unzip', '-q', File.join(skill, 'cross-orchestrator.zip'), '-d', dir) or abort 'Extract failed'
