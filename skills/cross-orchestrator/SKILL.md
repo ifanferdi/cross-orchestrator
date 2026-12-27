@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 # Cross-platform orchestration
 
+If ~/.agents/agents/routing.yaml is missing, run `ruby ~/.agents/skills/cross-orchestrator/setup.rb` once before resolving roles.
+
 Reuse the workspace. Create a worktree or workspace only on explicit request. For Orca tabs follow [lifecycle](ORCA.md) through cleanup. For route checks use [smoke tests](SMOKE-TEST.md). Honor explicit assignments and per-run overrides.
 
 1. For implementation tasks, select `simple-planner` for bounded work or `planner` for complex work. Give the planner the objective and constraints. Wait for a plan covering files, ownership, dependencies and acceptance checks before implementation.
