@@ -17,36 +17,42 @@ The parent chooses a workflow based on task complexity. It uses a compatible nat
 
 The [blueprint diagram](docs/architecture.html) shows the same routing flow as a standalone HTML document.
 
-## Quick start
+## Install with skills CLI
 
-Requires Ruby and Git. Install and authenticate the CLI for each runner you intend to use. The default worker requires OMP configured with `9router/builder-agent`. Provider accounts and credentials stay on your device.
+Install the skill globally, then initialize the shared role definitions. Node.js and Ruby are required. Setup preserves existing role files and routing.
 
-```sh
-git clone https://github.com/ifanferdi/cross-orchestrator.git
-cd cross-orchestrator
-ruby install.rb
-ruby install.rb --check
-```
+    npx skills add ifanferdi/cross-orchestrator --skill cross-orchestrator -g -a codex -y
+    ruby ~/.agents/skills/cross-orchestrator/setup.rb
 
-The installer stops when local files differ. Inspect the differences before using `ruby install.rb --update`, which backs up overwritten files. See [INSTALL.md](INSTALL.md) for setup, workspace access and troubleshooting.
+Choose the harness with the `-a` option. Multiple agents can be listed after the flag.
 
-In Codex, invoke `$cross-orchestrator` with your task. To load it in OMP:
+| Harness | Installation target | Status |
+| --- | --- | --- |
+| Codex | `-a codex` | CLI dispatch and native subagents tested locally |
+| Claude Code | `-a claude-code` | CLI adapter provided; live test pending |
+| Cursor | `-a cursor` | Skill target; workflow untested |
+| Antigravity | `-a antigravity` or `-a antigravity-cli` | CLI and Orca worker tested locally |
+| OpenCode | `-a opencode` | CLI dispatch tested locally |
+| Orca | `-a codex` for Codex chats | Uses the selected agent harness |
+| OMP | `-a universal` | Load the skill by path below |
+| T3 Code | `-a universal` | Discovery and delegation unverified; read `SKILL.md` by path |
 
-```sh
-omp --skill ~/.agents/skills/cross-orchestrator/SKILL.md
-```
+The canonical skill is installed at `~/.agents/skills/cross-orchestrator/`. Run `setup.rb` after installation. Install and authenticate each selected runner separately, including 9router for the default worker. Review `~/.agents/agents/routing.yaml` on the destination device. On Windows, run the shell examples in WSL with runners configured inside WSL. See [INSTALL.md](INSTALL.md) for clone-based installation and troubleshooting.
 
-```text
-Gunakan cross-orchestrator.
-Planner: Antigravity
-Worker: 9router/builder-agent via OMP
-Reviewer: OpenCode
-Tester: Codex GPT-6-Luna
+In Codex, invoke `$cross-orchestrator`. To load the skill in OMP:
 
-Implementasikan fitur login.
-```
+    omp --skill ~/.agents/skills/cross-orchestrator/SKILL.md
 
-Overrides apply to the named roles for that task. Other roles use `~/.agents/agents/routing.yaml`. A runner-only override selects that runner's configured profile model when it differs from the role's runner.
+Example:
+
+    Gunakan cross-orchestrator.
+    Planner: Antigravity
+    Worker: 9router/builder-agent via OMP
+    Reviewer: OpenCode
+    Tester: Codex GPT-6-Luna
+    Implementasikan fitur login.
+
+Overrides apply to named roles for that task. Other roles use their configured defaults. A runner-only override selects its profile model when it differs from the role's runner.
 
 ## Usage examples
 
@@ -103,12 +109,17 @@ This sends a model request through the configured worker and records available u
 
 ## Workflow and roles
 
-| Path | Typical use | Delegation |
-| --- | --- | --- |
-| Direct | Questions and trivial edits | Parent performs and checks the task |
-| Light | A small local change | Worker-small, with parent verification |
-| Standard | Bounded feature or fix | Simple-planner and worker; tester for significant behavior |
-| Complex | Architecture, security, migrations or cross-module work | Explorer, planner, workers, tester and reviewer |
+```mermaid
+flowchart LR
+    Explorer["Explorer / designer as needed"] -.-> Planner
+    Planner --> Worker --> Tester --> Reviewer
+    Reviewer -- "actionable findings" --> Parent["Orchestrator"]
+    Parent --> Worker
+    Reviewer -- "no actionable findings" --> Result["Results and evidence"]
+    Debugger["Debugger as needed"] -.-> Worker
+```
+
+The planner defines scope and acceptance checks. The worker implements the assignment. The tester verifies the integrated changes and the reviewer inspects the diff and evidence. The orchestrator sends actionable findings to a worker, then requests another test and review. Explorer, designer, debugger and documentation roles join when needed.
 
 Additional roles cover design, debugging and documentation. The dispatcher can use Codex, OMP, OpenCode or Antigravity with an assigned workspace. Permissions and filesystem isolation depend on the runner. The Claude adapter supports text tasks and requires a separately installed CLI and explicit model.
 
@@ -209,6 +220,12 @@ A local smoke benchmark used the same prompt, `Transport check. Reply OK only.`,
 | Antigravity | 16,553 | 15,734 | −4.9% |
 
 The samples used the same role and requested model per runner. These figures describe total input reported by the runners and exclude pricing. Cache conditions, provider changes and real coding tasks can produce different results. OMP was tested separately at 7,872 before and 5,894 after disabling unnecessary skill discovery, also with one sample.
+
+## Native orchestration comparison
+
+A controlled end-to-end benchmark against a harness's native orchestrator has not been run. The table above measures text-only dispatch before and after context trimming. It does not establish that this skill uses fewer tokens than a native orchestrator on equivalent work.
+
+The skill can reduce usage through minimal context, worker reuse, limited outputs and cache when available. Full planning, independent testing and review add model calls. Actual usage and cost depend on the harness, task, provider, cache and retries. Compare identical tasks, models, acceptance checks and evidence before drawing cost conclusions.
 
 ## Releases
 
