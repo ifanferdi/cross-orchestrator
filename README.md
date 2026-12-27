@@ -223,7 +223,9 @@ The samples used the same role and requested model per runner. These figures des
 
 ## Native orchestration comparison
 
-A controlled end-to-end benchmark against a harness's native orchestrator has not been run. The table above measures text-only dispatch before and after context trimming. It does not establish that this skill uses fewer tokens than a native orchestrator on equivalent work.
+A controlled end-to-end benchmark against a harness's native orchestrator has not been run. A separate Codex native-subagent connectivity test launched 11 roles with a short reply prompt. The recorded total was 222,805 input tokens, including 160,965 cached input tokens, and 104 output tokens across 11 model calls. These are provider usage records, not a price quote.
+
+The native connectivity test and the text-only dispatch test above used different tasks, call counts and cache conditions. They cannot establish that either workflow is cheaper for equivalent work.
 
 The skill can reduce usage through minimal context, worker reuse, limited outputs and cache when available. Full planning, independent testing and review add model calls. Actual usage and cost depend on the harness, task, provider, cache and retries. Compare identical tasks, models, acceptance checks and evidence before drawing cost conclusions.
 
