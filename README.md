@@ -54,6 +54,19 @@ Example:
 
 Overrides apply to named roles for that task. Other roles use their configured defaults. A runner-only override selects its profile model when it differs from the role's runner.
 
+## Updates
+
+GitHub is the source used by `npx skills add`. New installations use the published repository. On a device with an existing installation, check and update that skill with:
+
+```sh
+npx skills check cross-orchestrator -g
+npx skills update cross-orchestrator -g -y
+```
+
+Review local changes before updating. The skill files can be replaced by the update. The separate role files and `routing.yaml` under `~/.agents/agents/` are not automatically replaced. `setup.rb` installs missing files and preserves existing ones. Update role configuration deliberately after reviewing upstream changes.
+
+The repository runs an isolated installation check on pushes to `main`. A GitHub push makes the new source available to future installations. Devices that already installed the skill need their own update command; there is no automatic push into other devices.
+
 ## Usage examples
 
 ### Use the default routing
