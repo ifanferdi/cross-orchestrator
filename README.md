@@ -153,17 +153,25 @@ For example, with screenshots stored in the project:
     └── unit-tests.log
 ```
 
-An example entry in `summary.md`:
+For text-only checks, the tester uses a table in its report and `summary.md`:
 
-```markdown
-### Login with valid credentials
+| Check | Steps or command | Expected | Actual | Status | Evidence |
+| --- | --- | --- | --- | --- | --- |
+| Login API | Submit valid credentials | HTTP 200 | HTTP 200 | ✅ | [Trace](api/login-response.txt) |
 
-- Status: pass
-- Steps: Open /login, enter valid credentials and submit.
-- Expected: The dashboard appears.
-- Actual: The dashboard appeared.
-- Evidence: [Browser notes](browser/login-flow.md), [Screenshot](browser/login-success.png)
-```
+For related API checks with the same outcome, use one row and link both the sanitized JSON and the generated HTML page.
+
+| Check | Result | Status | JSON | Evidence |
+| --- | --- | --- | --- | --- |
+| POST /greet · GET /greet?greeting=Hello%20Raya | HTTP 200 for both | ✅ | [JSON](api/transactions.json) | [Evidence](api/index.html) |
+
+The HTML page is generated locally by `api_evidence.py` from sanitized transactions and shows request and response headers, bodies, status and assertions. Generation needs Python and makes no model call.
+
+For checks with screenshots, the tester uses one bullet per visual scenario:
+
+- **Login with valid credentials.** Open /login, enter valid credentials and submit. Expected: the dashboard appears. Actual: the dashboard appeared. ✅ [Screenshot](browser/login-success.png) · [Browser notes](browser/login-flow.md)
+
+If a visual check is blocked or a screenshot is missing, the bullet states why. A report with both kinds uses bullets for visual checks and a table for the remaining checks.
 
 When screenshots are stored in the temporary folder, the summary links to their actual absolute paths. The orchestrator verifies that evidence files exist and are nonempty before reporting the result.
 
