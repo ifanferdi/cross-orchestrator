@@ -40,7 +40,7 @@ agents = File.expand_path('../../agents', __dir__)
 File.open(__FILE__, 'r') do |lock|
   lock.flock(File::LOCK_EX)
   cache = File.join(__dir__, '.zip-fingerprint')
-  inputs = Dir.glob(File.join(__dir__, '**/*.{md,rb,yaml,yml}')) +
+  inputs = Dir.glob(File.join(__dir__, '**/*.{md,rb,py,yaml,yml}')) +
            Dir.glob(File.join(agents, '*.{md,yaml}'))
   digest = Digest::SHA256.new
   inputs.sort.each do |path|
@@ -68,7 +68,7 @@ File.open(__FILE__, 'r') do |lock|
       copy.call(File.join(agents, "#{role}.md"), "agents/#{role}.md")
     end
     Dir.chdir(__dir__) do
-      files = Dir.glob('**/*.{md,rb,yaml,yml}').reject { |f| File.symlink?(f) || !File.file?(f) }
+      files = Dir.glob('**/*.{md,rb,py,yaml,yml}').reject { |f| File.symlink?(f) || !File.file?(f) }
       required = %w[SKILL.md INSTALL.md DISPATCH.md EVIDENCE.md ORCA.md SMOKE-TEST.md dispatch.rb idle.rb usage.rb install.rb package.rb]
       abort "Missing: #{required - files}" unless (required - files).empty?
       files.each { |file| copy.call(file, "skills/#{name}/#{file}") }

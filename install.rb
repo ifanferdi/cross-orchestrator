@@ -13,7 +13,7 @@ roles.each do |role, route|
   files << "agents/#{role}.md"
 end
 Dir.chdir(__dir__) do
-  files.concat(Dir.glob("#{skill}/**/*.{rb,md,yaml,yml}").sort)
+  files.concat(Dir.glob("#{skill}/**/*.{rb,md,py,yaml,yml}").sort)
 end
 abort 'Missing SKILL.md' unless files.include?("#{skill}/SKILL.md")
 changes = files.reject do |path|
