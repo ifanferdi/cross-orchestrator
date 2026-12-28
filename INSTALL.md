@@ -25,8 +25,8 @@ Cari keluaran **Verified 23 files, 11 roles. Changed 0.** pada pemeriksaan kedua
 | Komponen | Lokasi setelah instalasi |
 |---|---|
 | Skill dan helper | `~/.agents/skills/cross-orchestrator/` |
-| Default model, effort, izin dan profil | `~/.agents/agents/routing.yaml` |
-| Prompt per role | `~/.agents/agents/<role>.md` |
+| Default model, effort, izin dan profil | `~/.agents/cross-orchestrator-repo/agents/routing.yaml` |
+| Prompt per role | `~/.agents/cross-orchestrator-repo/agents/<role>.md` |
 
 ## 3. Uji tanpa memakai kuota model
 
@@ -84,7 +84,7 @@ Antigravity memerlukan `agy`, OpenCode memerlukan `opencode` dengan provider yan
 ## 6. Instal ulang dan pemulihan
 
 - Instalasi berulang melewati file identik. Jika ada konflik, installer berhenti sebelum menyalin. Tinjau daftar file, terutama routing.yaml. Untuk mengganti dengan versi paket, jalankan `ruby install.rb --update`. File yang berbeda dicadangkan di direktori yang dicetak sebagai Backup.
-- Untuk memulihkan satu file, salin file dari direktori backup ke jalur relatif yang sama di `~/.agents/`. Misalnya, dari dalam folder backup jalankan `cp agents/routing.yaml ~/.agents/agents/routing.yaml` bila file itu tersedia.
+- Untuk memulihkan satu file, salin file dari direktori backup ke jalur relatif yang sama di `~/.agents/`. Misalnya, dari dalam folder backup jalankan `cp agents/routing.yaml ~/.agents/cross-orchestrator-repo/agents/routing.yaml` bila file itu tersedia.
 - Jika model tidak tersedia, cek login dan daftar model pada runner tujuan. Sesuaikan profil atau role di routing.yaml. Setelah kustomisasi, `--check` akan melaporkan perbedaan terhadap ZIP. Gunakan dry-run untuk memeriksa rute aktif.
 - Jika muncul opsi CLI yang tidak dikenali, cocokkan versi runner dengan opsi di `dispatch.rb`. Untuk tugas teks yang memerlukan skill, coba `--skills`. Pemeriksaan di atas tidak menguji izin workspace atau semua provider.
 

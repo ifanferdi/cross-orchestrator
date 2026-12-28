@@ -2,7 +2,7 @@ require 'fileutils'
 require 'yaml'
 
 source = File.join(__dir__, 'defaults', 'agents')
-target = File.expand_path('~/.agents/agents')
+target = File.expand_path('~/.agents/cross-orchestrator-repo/agents')
 routing = YAML.safe_load(File.read(File.join(source, 'routing.yaml')))
 roles = routing.fetch('roles')
 abort 'No roles in bundled routing' unless roles.is_a?(Hash) && !roles.empty?
@@ -22,4 +22,4 @@ files.each do |file|
     puts "Installed #{dest}"
   end
 end
-puts 'Review ~/.agents/agents/routing.yaml and configure provider credentials on this device.'
+puts 'Review ~/.agents/cross-orchestrator-repo/agents/routing.yaml and configure provider credentials on this device.'

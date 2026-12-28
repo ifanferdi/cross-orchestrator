@@ -19,7 +19,7 @@ end
 options.parse!
 abort options.to_s unless (1..3).cover?(ARGV.size)
 role, profile, override = ARGV
-root = File.expand_path('~/.agents/agents')
+root = File.expand_path('~/.agents/cross-orchestrator-repo/agents')
 config = YAML.safe_load(File.read(File.join(root, 'routing.yaml')))
 route = config.fetch('roles').fetch(role)
 prompt = File.read(File.expand_path(route.fetch('prompt_file'), root)).split(/^---\s*$\n/, 3).fetch(2)

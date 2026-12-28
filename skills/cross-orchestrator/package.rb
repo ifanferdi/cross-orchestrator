@@ -36,7 +36,7 @@ end
 
 name = 'cross-orchestrator'
 dest = File.join(__dir__, "#{name}.zip")
-agents = File.expand_path('../../agents', __dir__)
+agents = File.expand_path('../../cross-orchestrator-repo/agents', __dir__)
 File.open(__FILE__, 'r') do |lock|
   lock.flock(File::LOCK_EX)
   cache = File.join(__dir__, '.zip-fingerprint')
