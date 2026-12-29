@@ -37,7 +37,7 @@ Choose the harness with the `-a` option. Multiple agents can be listed after the
 | OMP | `-a universal` | Load the skill by path below |
 | T3 Code | `-a universal` | Discovery and delegation unverified; read `SKILL.md` by path |
 
-The canonical skill is installed at `~/.agents/skills/cross-orchestrator/`. Run `setup.rb` after installation. Install and authenticate each selected runner separately, including 9router for the default worker. Review `~/.agents/agents/routing.yaml` on the destination device. On Windows, run the shell examples in WSL with runners configured inside WSL. See [INSTALL.md](INSTALL.md) for clone-based installation and troubleshooting.
+The canonical skill is installed at `~/.agents/skills/cross-orchestrator/`. Run `setup.rb` after installation. Install and authenticate each selected runner separately, including 9router for the default worker. Review `~/.agents/cross-orchestrator-repo/agents/routing.yaml` on the destination device. On Windows, run the shell examples in WSL with runners configured inside WSL. See [INSTALL.md](INSTALL.md) for clone-based installation and troubleshooting.
 
 In Codex, invoke `$cross-orchestrator`. To load the skill in OMP:
 
@@ -63,7 +63,7 @@ npx skills check cross-orchestrator -g
 npx skills update cross-orchestrator -g -y
 ```
 
-Review local changes before updating. The skill files can be replaced by the update. The separate role files and `routing.yaml` under `~/.agents/agents/` are not automatically replaced. `setup.rb` installs missing files and preserves existing ones. Update role configuration deliberately after reviewing upstream changes.
+Review local changes before updating. The skill files can be replaced by the update. The separate role files and `routing.yaml` under `~/.agents/cross-orchestrator-repo/agents/` are not automatically replaced. `setup.rb` installs missing files and preserves existing ones. Update role configuration deliberately after reviewing upstream changes.
 
 The repository runs an isolated installation check on pushes to `main`. A GitHub push makes the new source available to future installations. Devices that already installed the skill need their own update command; there is no automatic push into other devices.
 
@@ -219,6 +219,29 @@ Use these prompts in a chat where `$cross-orchestrator` is available. The exampl
 | `default` | `Gunakan $cross-orchestrator. Jika worker tidak tersedia, izinkan default mengerjakan perubahan validasi email yang ditugaskan.` |
 
 Each role uses its default route from `routing.yaml`. To select another provider for an assignment, add a role-specific line such as `Reviewer: OpenCode`. The `default` role is reserved for an authorized implementation fallback.
+
+## Role skills and codebase memory
+
+The orchestrator prepares task-relevant skills before delegation. The mapping and pinned GitHub sources are in [skill-dependencies.yml](skills/cross-orchestrator/skill-dependencies.yml). Existing local skills are preserved. A missing skill is installed using the skills CLI when its context applies. See [role skills](skills/cross-orchestrator/SKILL-USAGE.md) for triggers and fallback behavior.
+
+For example, workers use Ponytail for coding, tester and worker use TDD when test-first work is requested, and the debugger uses diagnosing-bugs for diagnosis. The orchestrator resolves Humanizer for user-facing prose.
+
+For codebase tasks, the orchestrator checks the Codebase Memory project and index before exploration. It indexes missing or stale projects and checks coverage before relying on graph results. When MCP tools are unavailable it can use the CLI. The Codebase Memory instructions are bundled; the server or CLI remains a separate dependency. If it cannot run, the orchestrator reports the failure and uses direct source search when possible.
+
+| Role | Skills selected when applicable |
+| --- | --- |
+| Orchestrator | codebase-memory, humanizer |
+| Explorer | codebase-memory, ponytail-debt |
+| Simple-planner | ponytail, codebase-memory |
+| Planner | ponytail, codebase-memory, codebase-design, domain-modeling |
+| Designer | impeccable, frontend-design |
+| Worker, worker-small, default | ponytail, codebase-memory, tdd |
+| Tester | tdd, orca-cli |
+| Reviewer | ponytail-review, ponytail-audit, ponytail-debt, code-review |
+| Debugger | diagnosing-bugs, codebase-memory |
+| Documentation | humanizer, writing-for-agents, perfect-docs |
+
+Before each role dispatch, the orchestrator resolves the configured platform, provider, model, effort and sandbox. A native agent is used only when its actual settings match the route. An unavailable configured route is reported as blocked instead of silently substituting another model. Per-task user overrides still apply.
 
 ## Token usage
 
