@@ -1,0 +1,79 @@
+version: 1
+skills:
+  codebase-memory:
+    source: bundled
+  ponytail:
+    source: https://github.com/DietrichGebert/ponytail/tree/c01848810e995f356b91dfcf5d1d24fa8c5dda67
+  ponytail-review:
+    source: https://github.com/DietrichGebert/ponytail/tree/c01848810e995f356b91dfcf5d1d24fa8c5dda67
+  ponytail-audit:
+    source: https://github.com/DietrichGebert/ponytail/tree/c01848810e995f356b91dfcf5d1d24fa8c5dda67
+  ponytail-debt:
+    source: https://github.com/DietrichGebert/ponytail/tree/c01848810e995f356b91dfcf5d1d24fa8c5dda67
+  codebase-design:
+    source: https://github.com/mattpocock/skills/tree/6634aff3416b6cd9cc6ac825ab68349096ff35eb
+  domain-modeling:
+    source: https://github.com/mattpocock/skills/tree/6634aff3416b6cd9cc6ac825ab68349096ff35eb
+  impeccable:
+    source: https://github.com/pbakaus/impeccable/tree/9d99b0b6e47c1e358233b436f2ae7019d9cffbdd
+  frontend-design:
+    source: https://github.com/anthropics/skills/tree/e4bb5d960d87126ff3b3a8af1a104b7db67560ba
+  tdd:
+    source: https://github.com/mattpocock/skills/tree/6634aff3416b6cd9cc6ac825ab68349096ff35eb
+  orca-cli:
+    source: https://github.com/stablyai/orca/tree/637578ad07f557593fa07baefd9793fd207d17a6
+  code-review:
+    source: https://github.com/mattpocock/skills/tree/6634aff3416b6cd9cc6ac825ab68349096ff35eb
+  diagnosing-bugs:
+    source: https://github.com/mattpocock/skills/tree/6634aff3416b6cd9cc6ac825ab68349096ff35eb
+  humanizer:
+    source: https://github.com/blader/humanizer/tree/a32f24407364c74c812b43c15926d638bee1e072
+  writing-for-agents:
+    source: https://github.com/mattpocock/skills/tree/6634aff3416b6cd9cc6ac825ab68349096ff35eb
+  perfect-docs:
+    source: https://github.com/mattpocock/skills/tree/6634aff3416b6cd9cc6ac825ab68349096ff35eb
+roles:
+  orchestrator:
+    codebase-memory: codebase
+    humanizer: user-facing-prose
+  explorer:
+    codebase-memory: structural
+    ponytail-debt: debt-ledger
+  simple-planner:
+    ponytail: coding
+    codebase-memory: structural
+  planner:
+    ponytail: coding
+    codebase-memory: structural
+    codebase-design: module-design
+    domain-modeling: domain-model
+  designer:
+    impeccable: ui
+    frontend-design: new-ui
+  worker:
+    ponytail: coding
+    codebase-memory: structural
+    tdd: test-first
+  worker-small:
+    ponytail: coding
+    codebase-memory: structural
+    tdd: test-first
+  default:
+    ponytail: coding
+    codebase-memory: structural
+    tdd: test-first
+  tester:
+    tdd: test-first
+    orca-cli: orca-browser
+  reviewer:
+    ponytail-review: change-review
+    ponytail-audit: repository-audit
+    ponytail-debt: debt-ledger
+    code-review: standards-and-spec
+  debugger:
+    diagnosing-bugs: diagnosis
+    codebase-memory: structural
+  documentation:
+    humanizer: user-facing-prose
+    writing-for-agents: agent-instructions
+    perfect-docs: docs-site

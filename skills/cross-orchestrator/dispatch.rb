@@ -2,17 +2,20 @@ require 'yaml'
 require 'tmpdir'
 require 'optparse'
 require_relative 'usage'
+require_relative 'resolve_skills'
 
 workspace = nil
 preview = false
 usage_dir = nil
 effort_override = nil
 skills = false
+contexts = []
 options = OptionParser.new do |parser|
   parser.banner = 'dispatch.rb ROLE [PROFILE [MODEL]] [--workspace DIR] [--dry-run]'
   parser.on('--workspace DIR') { |dir| workspace = File.realpath(dir) }
   parser.on('--effort LEVEL', %w[low medium high]) { |level| effort_override = level }
   parser.on('--usage-dir DIR') { |dir| usage_dir = File.expand_path(dir) }
+  parser.on('--context NAME') { |name| contexts << name }
   parser.on('--skills') { skills = true }
   parser.on('--dry-run') { preview = true }
 end
@@ -40,6 +43,24 @@ if preview
   puts JSON.generate(report)
   exit
 end
+if workspace
+  default_contexts = {'worker' => 'coding', 'worker-small' => 'coding', 'default' => 'coding', 'reviewer' => 'change-review', 'debugger' => 'diagnosis', 'designer' => 'ui'}
+  contexts << default_contexts[role] if default_contexts[role] && !contexts.include?(default_contexts[role])
+end
+resolved_skills = {}
+unless contexts.empty?
+  manifest = YAML.safe_load(File.read(File.join(__dir__, 'skill-dependencies.yml')))
+  allowed = manifest.fetch('roles').fetch(role).values.uniq
+  unknown = contexts - allowed
+  abort "Unsupported contexts: #{unknown.join(', ')}" unless unknown.empty?
+  skill_root = File.expand_path('~/.agents/skills')
+  roots = [workspace && File.join(workspace, '.agents/skills'), skill_root, File.expand_path('~/.codex/skills')].compact
+  begin
+    resolved_skills = SkillResolver.new(manifest, roots: roots, install_root: skill_root).resolve(role, contexts)
+  rescue StandardError => e
+    abort "Skill preparation failed: #{e.message}"
+  end
+end
 task = STDIN.read.strip
 abort 'Assignment required on stdin' if task.empty?
 scope = workspace ? "Work only in the assigned workspace. Access: #{sandbox}. Follow local instructions." : 'Self-contained task. No tools or file access. Return text only.'
@@ -47,6 +68,13 @@ message = "#{prompt}\n#{scope} Complete this assignment directly without delegat
 lean = !workspace && !skills
 if lean && %w[antigravity codex opencode].include?(runner)
   message = "#{prompt.strip}\nText only. No tools or delegation. Aim for #{target} tokens.\n#{task}"
+end
+unless resolved_skills.empty?
+  if workspace
+    message += "\nApply these skills; read their SKILL.md and referenced files: " + resolved_skills.values.join(', ')
+  else
+    message += "\nApply these skill instructions to this self-contained task:\n" + resolved_skills.map { |name, path| "## #{name}\n#{File.read(path)}" }.join("\n")
+  end
 end
 environment = {}
 args = case runner
